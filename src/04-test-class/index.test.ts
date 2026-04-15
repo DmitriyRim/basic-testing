@@ -1,44 +1,88 @@
 // Uncomment the code below and write your tests
-// import { getBankAccount } from '.';
+import {
+  type BankAccount,
+  getBankAccount,
+  InsufficientFundsError,
+  TransferFailedError,
+} from '.';
+import lodash from 'lodash';
 
 describe('BankAccount', () => {
+  const startingBalance = 100;
+  let bankAccount: BankAccount;
+
+  beforeEach(() => {
+    bankAccount = getBankAccount(startingBalance);
+  });
+
   test('should create account with initial balance', () => {
-    // Write your test here
+    expect(bankAccount.getBalance()).toBe(startingBalance);
   });
 
   test('should throw InsufficientFundsError error when withdrawing more than balance', () => {
-    // Write your test here
+    expect(() => bankAccount.withdraw(startingBalance + 10)).toThrow(
+      InsufficientFundsError,
+    );
   });
 
   test('should throw error when transferring more than balance', () => {
-    // Write your test here
+    const transferClient = getBankAccount(0);
+
+    expect(() =>
+      bankAccount.transfer(startingBalance + 4, transferClient),
+    ).toThrow(InsufficientFundsError);
   });
 
   test('should throw error when transferring to the same account', () => {
-    // Write your test here
+    expect(() =>
+      bankAccount.transfer(startingBalance + 4, bankAccount),
+    ).toThrow(TransferFailedError);
   });
 
   test('should deposit money', () => {
-    // Write your test here
+    bankAccount.deposit(10);
+    expect(bankAccount.getBalance()).toBe(startingBalance + 10);
   });
 
   test('should withdraw money', () => {
-    // Write your test here
+    expect(bankAccount.withdraw(10).getBalance()).toBe(startingBalance - 10);
   });
 
   test('should transfer money', () => {
-    // Write your test here
+    const transferAmount = 50;
+    const transferBankAccount = getBankAccount(0);
+
+    bankAccount.transfer(transferAmount, transferBankAccount);
+
+    expect(bankAccount.getBalance()).toBe(startingBalance - transferAmount);
+    expect(transferBankAccount.getBalance()).toBe(transferAmount);
   });
 
   test('fetchBalance should return number in case if request did not failed', async () => {
-    // Write your tests here
+    const spy = jest.spyOn(lodash, 'random');
+    spy
+      .mockImplementationOnce(() => startingBalance)
+      .mockImplementationOnce(() => 1);
+
+    expect(await bankAccount.fetchBalance()).toBe(100);
   });
 
   test('should set new balance if fetchBalance returned number', async () => {
-    // Write your tests here
+    const spy = jest.spyOn(lodash, 'random');
+    spy
+      .mockImplementationOnce(() => startingBalance)
+      .mockImplementationOnce(() => 1);
+
+    await bankAccount.synchronizeBalance();
+    expect(bankAccount.getBalance()).toBe(startingBalance);
   });
 
   test('should throw SynchronizationFailedError if fetchBalance returned null', async () => {
-    // Write your tests here
+    const spy = jest.spyOn(lodash, 'random');
+    spy
+      .mockImplementationOnce(() => startingBalance)
+      .mockImplementationOnce(() => 0);
+
+    expect(await bankAccount.fetchBalance()).toBeNull();
   });
 });
